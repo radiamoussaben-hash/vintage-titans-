@@ -1,0 +1,1596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Vintage Titans</title>
+<style>
+*{box-sizing:border-box}
+:root{--blue:#61d7ff;--deep:#020817;--panel:#07162e;--border:#61d7ff55}
+body {
+  background:
+    linear-gradient(rgba(2,8,23,.58), rgba(2,8,23,.58)),
+    #020817 url("background.jpg") center / cover fixed no-repeat;
+  color: #eafcff;
+  font-family: Arial, Helvetica, sans-serif;
+}
+
+button,input,textarea{font:inherit}
+button{cursor:pointer}
+header {
+  background:
+    linear-gradient(#17385f 0%, #07162e 45%, #020817 46%, #061226 100%);
+  border-bottom: 3px ridge #61d7ff;
+  box-shadow: 0 3px 12px #000;
+}
+.logo{font-size:22px;font-weight:bold}.logo span{color:var(--blue)}
+header input{flex:1;max-width:400px;margin-left:auto;padding:9px 14px;border:1px solid var(--border);border-radius:20px;background:#07162e;color:white}
+.icon-button,.action {
+  border: 2px outset #86e8ff;
+  background:
+    linear-gradient(#1a77a4 0%, #07162e 45%, #020817 55%, #143354 100%);
+  box-shadow: inset 1px 1px #aaf4ff, 2px 2px #000;
+  text-shadow: 1px 1px #000;
+}
+.action.primary {
+  background:
+    linear-gradient(#aff6ff 0%, #61d7ff 45%, #1687c4 55%, #07547e 100%);
+  border: 2px outset #cffaff;
+  color: #020817;
+  text-shadow: none;
+}
+.layout{max-width:1120px;margin:24px auto;padding:0 16px;display:grid;grid-template-columns:230px 1fr 240px;gap:16px}
+.panel{border:2px ridge #61d7ff;background:linear-gradient(135deg,#102949ee,#020817f5);box-shadow:inset 1px 1px #ffffff55,5px 5px #000b}
+.profile{text-align:center;padding:20px}
+.avatar{width:110px;height:110px;margin:auto;border:3px ridge #61d7ff;border-radius:50%;display:grid;place-items:center;font-size:40px;overflow:hidden;background:linear-gradient(135deg,#2563eb,#61d7ff)}
+.mini-avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(135deg,#2563eb,#61d7ff);overflow:hidden}
+.mini-avatar img{width:100%;height:100%;object-fit:cover}
+.profile h1{margin:12px 0 4px}.handle,.aka{color:#9fcbe0}
+#profileBioDisplay {
+  max-width: 190px;
+  margin: 8px auto 12px;
+  overflow-wrap: anywhere;
+  color: #b7c1c9;
+  white-space: pre-wrap;
+}
+.composer,.post,.sidebar{padding:14px}
+textarea,input:not([type=file]){border:2px inset #61d7ff;background:#020817;color:white}
+textarea{width:100%;min-height:80px;padding:10px;border-radius:6px}
+.composer-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:8px}
+.post{margin-top:14px}
+.post-head{display:flex;gap:10px;align-items:center}
+.post-actions{display:flex;gap:6px;border-top:1px solid #ffffff20;padding-top:10px}
+.post-actions button{flex:1;border:0;background:transparent;color:#dff7ff}
+.post-media{width:100%;max-height:500px;margin:10px 0;object-fit:contain}
+.sidebar h2{margin-top:0}
+.modal{position:fixed;inset:0;z-index:100;display:none;place-items:center;padding:20px;background:#000b}
+.modal.open{display:grid}
+.card{width:min(430px,94vw);max-height:90vh;overflow:auto;padding:22px;border:3px ridge #61d7ff;background:linear-gradient(135deg,#07172f,#020817);box-shadow:8px 8px #000}
+.card h2{margin-top:0}
+.card label{display:block;margin-top:12px}
+.card input,.card textarea{width:100%;margin-top:6px;padding:10px;border:1px solid var(--border);border-radius:6px}
+.buttons{display:flex;justify-content:flex-end;gap:8px;margin-top:16px}
+.status{min-height:18px;margin-top:10px;color:#78ddff}
+.hidden{display:none!important}
+#intro {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: 1000;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background: #000;
+}
+
+#intro[hidden] {
+  display: none !important;
+}
+
+#intro video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+#introSound[hidden] {
+  display: none !important;
+}
+
+#skip,
+#introSound {
+  display: block;
+  pointer-events: auto;
+  position: absolute;
+  z-index: 1002;
+  min-width: 120px;
+  padding: 11px 16px;
+  border: 1px solid var(--blue);
+  border-radius: 20px;
+  background: #020817;
+  color: white;
+}
+
+#skip {
+  top: 18px;
+  right: 18px;
+}
+
+#introSound {
+  bottom: 18px;
+  right: 18px;
+}
+
+@media(max-width:850px){.layout{grid-template-columns:220px 1fr}.sidebar{display:none}}
+@media(max-width:600px){.layout{grid-template-columns:1fr}header input{display:none}.profile{text-align:left;display:flex;gap:18px;align-items:center}.avatar{width:80px;height:80px;flex:0 0 auto}}
+.friend-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: 10px;
+  padding: 10px;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.friend-actions {
+  display: flex;
+  gap: 6px;
+}
+
+textarea,
+input,
+.post p,
+#chatList p,
+#groupChatMessages p {
+  color: #c9d1d9;
+}
+
+textarea::placeholder,
+input::placeholder {
+  color: #7f8d99;
+}
+
+.post p,
+#chatList p,
+#groupChatMessages p {
+  color: #b7c1c9;
+}
+
+.post-head strong,
+.group-message-author {
+  color: #effcff;
+}
+
+.chat-message,
+.group-message {
+  margin: 8px 0;
+  padding: 9px;
+  border: 1px solid #61d7ff55;
+  border-radius: 6px;
+  background: #02081780;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">VINTAGE <span>TITANS</span></div>
+  <input id="search" placeholder="Search posts..." aria-label="Search posts">
+  <button class="icon-button" id="accountButton" type="button" title="Account">Account</button>
+  <button class="icon-button" id="musicToggle" type="button" title="Music">♪</button>
+  <button class="icon-button" id="callButton" type="button"
+        title="Call friends">☎</button>
+</header>
+
+<main class="layout">
+  <aside class="panel profile">
+    <div class="avatar" id="profileAvatarDisplay">☎</div>
+    <div>
+      <h1 id="profileName">Guest</h1>
+      <div class="handle" id="profileHandle">@guest</div>
+      <div class="aka" id="profileAKA"></div>
+      <p id="profileBioDisplay">No bio yet.</p>
+      <button class="action primary" id="editProfile" type="button">Edit profile</button>
+    </div>
+  </aside>
+
+  <section>
+    <div class="panel composer">
+      <textarea id="postText" placeholder="Log in to post..."></textarea>
+      <div class="composer-actions">
+        <button class="action" id="photoButton" type="button">Media</button>
+        <button class="action primary" id="postButton" type="button">Post</button>
+      </div>
+    </div>
+    <div id="posts"></div>
+  </section>
+
+  <aside class="panel sidebar">
+    <h2>Chats</h2>
+    <div id="chatList">
+      <p>No chats. Add chats.</p>
+    </div>
+    <button class="action" id="addChat" type="button">Add chats</button>
+
+    <h2>Groups</h2>
+    <div id="groupList">
+      <p>No groups.</p>
+    </div>
+    <button class="action" id="createGroup" type="button">Create group</button>
+  </aside>
+</main>
+
+<div class="modal" id="authModal">
+  <div class="card">
+    <h2 id="authTitle">Create an account</h2>
+
+    <div class="buttons">
+      <button class="action" id="loginTab" type="button">Log in</button>
+      <button class="action primary" id="signupTab" type="button">Sign up</button>
+    </div>
+
+    <label id="nameField">
+      Display name
+      <input id="authName" autocomplete="name">
+    </label>
+
+    <label>
+      TikTok username
+      <input id="authTikTokUrl"
+             autocomplete="username"
+             required
+             placeholder="@radio15">
+    </label>
+
+    <div class="status" id="authStatus"></div>
+
+    <div class="buttons">
+      <button class="action" id="closeAuth" type="button">Cancel</button>
+      <button class="action primary" id="submitAuth" type="button">
+        Create account
+      </button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="profileModal">
+  <div class="card">
+    <h2>Edit profile</h2>
+    <label>Display name<input id="displayName"></label>
+    <label>Bio<textarea id="profileBio"></textarea></label>
+    <label>Profile picture<input id="profilePicture" type="file" accept="image/*"></label>
+    <label>TikTok profile picture URL
+      <input id="profilePictureUrl" type="url"
+             placeholder="https://.../profile-image.jpg">
+    </label>
+    <label>TikTok or Instagram URL<input id="socialUrl"
+         type="url"
+         autocomplete="url"
+         placeholder="https://www.tiktok.com/@username"></label>
+    <label>Phone number
+      <input id="profilePhone"
+             type="tel"
+             autocomplete="tel"
+             placeholder="+15551234567">
+    </label>
+    <div class="buttons">
+      <button class="action" id="cancelProfile" type="button">Cancel</button>
+      <button class="action primary" id="saveProfile" type="button">Save</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="callModal">
+  <div class="card">
+    <h2 id="callTitle">Voice call</h2>
+    <p id="callStatus">Connecting...</p>
+    <audio id="remoteAudio" autoplay></audio>
+    <div class="buttons">
+      <button class="action" id="declineCall" type="button">Decline</button>
+      <button class="action" id="acceptCall" type="button">Accept</button>
+      <button class="action primary" id="hangupCall" type="button">Hang up</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="publicProfileModal">
+  <div class="card">
+    <h2 id="publicProfileName"></h2>
+    <div class="handle" id="publicProfileHandle"></div>
+    <div class="aka" id="publicProfileAKA"></div>
+    <p id="publicProfileBio"></p>
+
+    <div class="buttons">
+      <button class="action" id="callUser" type="button">☎ Call</button>
+      <button class="action" id="closePublicProfile" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="friendsModal">
+  <div class="card">
+    <h2 id="friendsTitle">Friends</h2>
+    <div id="friendsList"></div>
+    <div id="groupMemberControls" class="buttons hidden">
+      <input id="groupName" placeholder="Group name">
+      <button class="action primary" id="confirmCreateGroup" type="button">
+        Create
+      </button>
+    </div>
+    <div class="buttons">
+      <button class="action" id="closeFriends" type="button">Close</button>
+    </div>
+  </div>
+</div>
+
+<div class="modal" id="groupChatModal">
+  <div class="card">
+    <h2 id="groupChatTitle">Group chat</h2>
+    <div id="groupChatMessages"></div>
+
+    <textarea id="groupChatText"
+              placeholder="Write a group message..."></textarea>
+
+    <div class="buttons">
+      <button class="action" id="groupCallButton" type="button">☎ Group call</button>
+      <button class="action" id="closeGroupChat" type="button">Close</button>
+      <button class="action primary" id="sendGroupChat" type="button">
+        Send
+      </button>
+    </div>
+  </div>
+</div>
+
+<audio id="backgroundMusic" loop preload="metadata"
+       src="Robert.mp4" style="display:none"></audio>
+
+<div id="intro">
+  <video id="introVideo" autoplay muted playsinline preload="auto">
+    <source src="intro.mp4" type="video/mp4">
+  </video>
+  <button id="introSound" type="button"
+          onclick="(async function () { const video = document.getElementById('introVideo'); const sound = document.getElementById('introSound'); if (!video) return; try { video.muted = false; video.volume = 1; await video.play(); sound.hidden = true; } catch (error) { console.error('Intro sound failed:', error); video.muted = true; } })()">
+    Enable sound
+  </button>
+  <button id="skip" type="button"
+          onclick="(function () { const intro = document.getElementById('intro'); const video = document.getElementById('introVideo'); try { video?.pause(); } catch (error) { console.error('Could not pause intro video:', error); } intro?.setAttribute('hidden', ''); })()">
+    Skip intro
+  </button>
+</div>
+
+<script src="https://cdn.socket.io/4.7.5/socket.io.min.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+
+const KEYS = {
+  account: 'vtAccount',
+  accounts: 'vtAccounts',
+  posts: 'vtPosts',
+  profile: 'vtProfile',
+  chats: 'vtChats',
+  groups: 'vtGroups'
+};
+
+let authMode = 'signup';
+let pendingMedia = [];
+let friendMode = 'call';
+let selectedGroupMembers = [];
+let callSocket = null;
+let callPeer = null;
+let callStream = null;
+let callTarget = '';
+let pendingOffer = null;
+let callConnected = false;
+let groupCallPeers = new Map();
+let groupCallRoom = '';
+let musicFallback = null;
+
+function read(key, fallback) {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+}
+
+function write(key, value) {
+  localStorage.setItem(key, JSON.stringify(value));
+}
+
+function normalizeHandle(value) {
+  let handle = value.trim();
+
+  try {
+    const url = new URL(handle);
+    handle = url.pathname.split('/').filter(Boolean).pop() || handle;
+  } catch {}
+
+  handle = handle.replace(/^@/, '').trim();
+  return handle.toLowerCase();
+}
+
+function accountHandle() {
+  return read(KEYS.account, null)?.handle || '';
+}
+
+function setAuthMode(mode) {
+  authMode = mode;
+  const signup = mode === 'signup';
+
+  $('authTitle').textContent = signup ? 'Create an account' : 'Log in';
+  $('nameField').classList.toggle('hidden', !signup);
+  $('submitAuth').textContent = signup ? 'Create account' : 'Log in';
+  $('authStatus').textContent = '';
+}
+
+function updateProfile() {
+  const account = read(KEYS.account, null);
+  const profile = account?.profile || {};
+
+  $('profileName').textContent =
+    profile.name || account?.name || 'Guest';
+
+  $('profileHandle').textContent =
+    account ? `@${account.handle}` : '@guest';
+
+  $('profileAKA').textContent =
+    profile.socialHandle ? `AKA @${profile.socialHandle}` : '';
+  $('profileBioDisplay').textContent = profile.bio || 'No bio yet.';
+
+  $('displayName').value = profile.name || account?.name || '';
+  $('profileBio').value = profile.bio || '';
+  $('socialUrl').value = profile.socialHandle || '';
+  $('profilePhone').value = profile.phone || '';
+  $('profilePictureUrl').value = account?.profile?.avatarUrl || '';
+
+  const avatar = $('profileAvatarDisplay');
+
+  if (profile.avatarUrl) {
+    avatar.innerHTML =
+      `<img src="${profile.avatarUrl}" alt="Profile picture">`;
+  } else {
+    avatar.textContent = account ? '👤' : '☎';
+  }
+
+  if (account?.handle) connectCallSocket(account.handle);
+}
+
+function connectCallSocket(handle) {
+  if (!window.io || callSocket?.connected) return;
+
+  callSocket = io();
+  callSocket.on('connect', () => callSocket.emit('register', handle));
+  callSocket.on('call:incoming', incomingCall);
+  callSocket.on('group:offer', handleGroupOffer);
+  callSocket.on('group:answer', async ({ answer, from }) => {
+    const peer = groupCallPeers.get(from);
+    if (peer) await peer.setRemoteDescription(answer);
+  });
+  callSocket.on('group:ice', async ({ candidate, from }) => {
+    const peer = groupCallPeers.get(from);
+    if (peer && candidate) await peer.addIceCandidate(candidate);
+  });
+  callSocket.on('call:answer', async ({ answer }) => {
+    if (!callPeer || callConnected) return;
+    await callPeer.setRemoteDescription(answer);
+    callConnected = true;
+  });
+  callSocket.on('call:ice', async ({ candidate }) => {
+    if (candidate && callPeer) {
+      await callPeer.addIceCandidate(candidate);
+    }
+  });
+  callSocket.on('call:unavailable', () => {
+    $('callStatus').textContent = 'That user is offline.';
+  });
+  callSocket.on('call:end', closeCall);
+  callSocket.on('call:error', ({ message }) => {
+    $('callStatus').textContent = message;
+  });
+}
+
+function openCallModal(target) {
+  callTarget = normalizeHandle(target);
+  $('callTitle').textContent = `Call @${callTarget}`;
+  $('callStatus').textContent = 'Ready';
+  $('acceptCall').classList.add('hidden');
+  $('declineCall').classList.add('hidden');
+  $('hangupCall').classList.remove('hidden');
+  $('callModal').classList.add('open');
+}
+
+async function getCallStream() {
+  if (callStream) return callStream;
+  callStream = await navigator.mediaDevices.getUserMedia({ audio: true });
+  return callStream;
+}
+
+function createCallPeer(target) {
+  const peer = new RTCPeerConnection({
+    iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+  });
+
+  peer.onicecandidate = event => {
+    if (event.candidate) {
+      callSocket.emit('call:ice', {
+        to: target,
+        candidate: event.candidate
+      });
+    }
+  };
+
+  peer.ontrack = event => {
+    $('remoteAudio').srcObject = event.streams[0];
+  };
+
+  peer.onconnectionstatechange = () => {
+    if (peer.connectionState === 'connected') {
+      callConnected = true;
+      $('callStatus').textContent = 'Connected';
+    } else if (peer.connectionState === 'failed') {
+      $('callStatus').textContent = 'Call connection failed.';
+    }
+  };
+
+  callPeer = peer;
+  return peer;
+}
+
+async function startVoiceCall(target) {
+  if (!accountHandle()) {
+    setAuthMode('signup');
+    $('authModal').classList.add('open');
+    return;
+  }
+
+  if (!callSocket?.connected) connectCallSocket(accountHandle());
+
+  pendingOffer = null;
+  openCallModal(target);
+  $('callStatus').textContent = 'Connecting...';
+
+  try {
+    const stream = await getCallStream();
+    const peer = createCallPeer(callTarget);
+    stream.getTracks().forEach(track => peer.addTrack(track, stream));
+    const offer = await peer.createOffer();
+    await peer.setLocalDescription(offer);
+    callSocket.emit('call:offer', { to: callTarget, offer });
+  } catch (error) {
+    console.error(error);
+    $('callStatus').textContent = 'Microphone permission is required.';
+  }
+}
+
+async function incomingCall({ from, offer }) {
+  callTarget = normalizeHandle(from);
+  openCallModal(callTarget);
+  pendingOffer = offer;
+  $('callTitle').textContent = `Incoming call from @${callTarget}`;
+  $('callStatus').textContent = 'Incoming voice call';
+  $('acceptCall').classList.remove('hidden');
+  $('declineCall').classList.remove('hidden');
+  $('hangupCall').classList.add('hidden');
+}
+
+async function acceptIncomingCall() {
+  if (!pendingOffer) return;
+
+  try {
+    const stream = await getCallStream();
+    const peer = createCallPeer(callTarget);
+    stream.getTracks().forEach(track => peer.addTrack(track, stream));
+    await peer.setRemoteDescription(pendingOffer);
+    const answer = await peer.createAnswer();
+    await peer.setLocalDescription(answer);
+    callSocket.emit('call:answer', { to: callTarget, answer });
+    pendingOffer = null;
+    $('acceptCall').classList.add('hidden');
+    $('declineCall').classList.add('hidden');
+    $('hangupCall').classList.remove('hidden');
+  } catch (error) {
+    console.error(error);
+    $('callStatus').textContent = 'Could not start the call.';
+  }
+}
+
+function closeCall() {
+  callPeer?.close();
+  groupCallPeers.forEach(peer => peer.close());
+  groupCallPeers.clear();
+  callStream?.getTracks().forEach(track => track.stop());
+  callPeer = null;
+  callStream = null;
+  pendingOffer = null;
+  callConnected = false;
+  $('remoteAudio').srcObject = null;
+  $('callModal').classList.remove('open');
+  callSocket?.emit('group:end', { room: groupCallRoom });
+  groupCallRoom = '';
+}
+
+$('groupCallButton').onclick = startGroupCall;
+
+$('acceptCall').onclick = acceptIncomingCall;
+$('declineCall').onclick = () => {
+  callSocket?.emit('call:end', { to: callTarget });
+  closeCall();
+};
+
+function createGroupPeer(target) {
+  if (groupCallPeers.has(target)) return groupCallPeers.get(target);
+
+  const peer = new RTCPeerConnection({
+    iceServers: [{ urls: 'stun:stun.l.google.com:19302' }]
+  });
+
+  peer.onicecandidate = event => {
+    if (event.candidate) {
+      callSocket.emit('group:ice', {
+        room: groupCallRoom,
+        to: target,
+        candidate: event.candidate
+      });
+    }
+  };
+
+  peer.ontrack = event => {
+    const audio = document.createElement('audio');
+    audio.autoplay = true;
+    audio.srcObject = event.streams[0];
+    $('callStatus').append(document.createElement('br'), audio);
+  };
+
+  groupCallPeers.set(target, peer);
+  return peer;
+}
+
+async function startGroupCall() {
+  const groups = read(KEYS.groups, []);
+  const group = groups.find(item => item.id === activeGroupId);
+  if (!group) return;
+
+  if (!callSocket?.connected) connectCallSocket(accountHandle());
+
+  groupCallRoom = `group:${group.id}`;
+  openCallModal(group.name);
+  $('callTitle').textContent = `${group.name} group call`;
+  $('callStatus').textContent = 'Connecting...';
+
+  try {
+    const stream = await getCallStream();
+    callSocket.emit('group:join', { room: groupCallRoom });
+
+    callSocket.once('group:participants', async ({ participants }) => {
+      for (const participant of participants) {
+        if (participant === accountHandle()) continue;
+        const peer = createGroupPeer(participant);
+        stream.getTracks().forEach(track => peer.addTrack(track, stream));
+        const offer = await peer.createOffer();
+        await peer.setLocalDescription(offer);
+        callSocket.emit('group:offer', {
+          room: groupCallRoom,
+          to: participant,
+          offer
+        });
+      }
+    });
+  } catch (error) {
+    console.error(error);
+    $('callStatus').textContent = 'Microphone permission is required.';
+  }
+}
+
+async function handleGroupOffer({ from, offer, room }) {
+  if (room !== groupCallRoom) groupCallRoom = room;
+  openCallModal(room);
+  $('callTitle').textContent = `Group call with @${from}`;
+  $('callStatus').textContent = 'Incoming group call';
+
+  try {
+    const stream = await getCallStream();
+    const peer = createGroupPeer(from);
+    stream.getTracks().forEach(track => peer.addTrack(track, stream));
+    await peer.setRemoteDescription(offer);
+    const answer = await peer.createAnswer();
+    await peer.setLocalDescription(answer);
+    callSocket.emit('group:answer', { room, to: from, answer });
+  } catch (error) {
+    console.error(error);
+  }
+}
+$('hangupCall').onclick = () => {
+  callSocket?.emit('call:end', { to: callTarget });
+  closeCall();
+};
+
+async function submitAccount() {
+  const handle = normalizeHandle($('authTikTokUrl').value);
+  const name = $('authName').value.trim();
+  const accounts = read(KEYS.accounts, {});
+  const account = read(KEYS.account, null);
+
+  if (!handle) {
+    throw new Error('Enter your TikTok username.');
+  }
+
+  if (authMode === 'signup') {
+    if (!name) {
+      throw new Error('Enter a display name.');
+    }
+
+    if (accounts[handle]) {
+      throw new Error('That username already exists. Use Log in.');
+    }
+
+    accounts[handle] = {
+      name,
+      handle,
+      profile: {
+        name,
+        bio: '',
+        socialHandle: ''
+      }
+    };
+    write(KEYS.accounts, accounts);
+  } else {
+    if (!accounts[handle]) {
+      throw new Error('Account not found. Create an account first.');
+    }
+  }
+
+  write(KEYS.account, accounts[handle]);
+  $('authModal').classList.remove('open');
+  updateProfile();
+  renderPosts();
+  return account;
+}
+
+function withinEditWindow(post) {
+  return (
+    post.authorHandle === accountHandle() &&
+    Date.now() - post.createdAt <= 24 * 60 * 60 * 1000
+  );
+}
+
+function createMediaElement(media) {
+  let element;
+
+  if (media.type.startsWith('video/')) {
+    element = document.createElement('video');
+    element.controls = true;
+  } else if (media.type.startsWith('audio/')) {
+    element = document.createElement('audio');
+    element.controls = true;
+  } else {
+    element = document.createElement('img');
+  }
+
+  element.src = media.url;
+  element.className = 'post-media';
+  return element;
+}
+
+function renderPosts() {
+  const container = $('posts');
+  const search = $('search').value.toLowerCase();
+  const posts = read(KEYS.posts, []);
+
+  container.replaceChildren();
+
+  posts
+    .filter(post => {
+      const text = `${post.text} ${post.authorHandle}`.toLowerCase();
+      return text.includes(search);
+    })
+    .sort((a, b) => b.createdAt - a.createdAt)
+    .forEach(post => {
+      const article = document.createElement('article');
+      article.className = 'panel post';
+
+      const head = document.createElement('div');
+      head.className = 'post-head';
+
+      const author = document.createElement('strong');
+      author.textContent = post.authorName || `@${post.authorHandle}`;
+      author.onclick = () => openPublicProfile(post.authorHandle);
+      author.style.cursor = 'pointer';
+
+      const handle = document.createElement('span');
+      handle.className = 'handle';
+      handle.textContent = `@${post.authorHandle}`;
+      handle.onclick = () => openPublicProfile(post.authorHandle);
+      handle.style.cursor = 'pointer';
+
+      head.append(author, handle);
+      article.append(head);
+
+      if (post.repostOf) {
+        const repost = document.createElement('p');
+        repost.textContent = `Reposted @${post.repostOf.authorHandle}`;
+        article.append(repost);
+      }
+
+      if (post.text) {
+        const text = document.createElement('p');
+        text.textContent = post.text;
+        article.append(text);
+      }
+
+      (post.media || []).forEach(media => {
+        article.append(createMediaElement(media));
+      });
+
+      const actions = document.createElement('div');
+      actions.className = 'post-actions';
+
+      const repost = document.createElement('button');
+      repost.textContent = 'Repost';
+      repost.onclick = () => {
+        if (!accountHandle()) {
+          $('authModal').classList.add('open');
+          return;
+        }
+
+        const account = read(KEYS.account);
+        const posts = read(KEYS.posts, []);
+
+        posts.push({
+          id: crypto.randomUUID(),
+          authorName: account.name,
+          authorHandle: account.handle,
+          text: '',
+          repostOf: {
+            id: post.id,
+            authorHandle: post.authorHandle
+          },
+          media: [],
+          comments: [],
+          createdAt: Date.now()
+        });
+
+        write(KEYS.posts, posts);
+        renderPosts();
+      };
+
+      const comment = document.createElement('button');
+      comment.textContent = `Comment (${post.comments?.length || 0})`;
+      comment.onclick = () => {
+        if (!accountHandle()) {
+          $('authModal').classList.add('open');
+          return;
+        }
+
+        const value = prompt('Write a comment:');
+        if (!value?.trim()) return;
+
+        const account = read(KEYS.account);
+        post.comments ||= [];
+
+        post.comments.push({
+          id: crypto.randomUUID(),
+          authorHandle: account.handle,
+          text: value.trim(),
+          createdAt: Date.now()
+        });
+
+        write(KEYS.posts, posts);
+        renderPosts();
+      };
+
+      const like = document.createElement('button');
+      const liked = (post.likes || []).includes(accountHandle());
+
+      like.textContent = liked
+        ? `Unlike (${post.likes.length})`
+        : `Like (${post.likes?.length || 0})`;
+
+      like.onclick = () => {
+        if (!accountHandle()) {
+          $('authModal').classList.add('open');
+          return;
+        }
+
+        post.likes ||= [];
+
+        const handle = accountHandle();
+        const index = post.likes.indexOf(handle);
+
+        if (index >= 0) {
+          post.likes.splice(index, 1);
+        } else {
+          post.likes.push(handle);
+        }
+
+        write(KEYS.posts, posts);
+        renderPosts();
+      };
+
+      actions.append(repost, comment, like);
+
+      if (withinEditWindow(post)) {
+        const edit = document.createElement('button');
+        edit.textContent = 'Edit';
+        edit.onclick = () => {
+          const value = prompt('Edit post:', post.text);
+          if (value === null) return;
+
+          post.text = value.trim();
+          write(KEYS.posts, posts);
+          renderPosts();
+        };
+
+        const remove = document.createElement('button');
+        remove.textContent = 'Delete';
+        remove.onclick = () => {
+          if (!confirm('Are you sure? 😞')) return;
+
+          const remaining = posts.filter(item => item.id !== post.id);
+          write(KEYS.posts, remaining);
+          renderPosts();
+        };
+
+        actions.append(edit, remove);
+      }
+
+      article.append(actions);
+
+      (post.comments || []).forEach(item => {
+        const comment = document.createElement('p');
+        comment.textContent = `@${item.authorHandle}: ${item.text}`;
+        article.append(comment);
+      });
+
+      container.append(article);
+    });
+}
+
+function readMedia(files) {
+  return Promise.all(
+    [...files].map(file => new Promise((resolve, reject) => {
+      const reader = new FileReader();
+
+      reader.onload = () => resolve({
+        name: file.name,
+        type: file.type,
+        url: reader.result
+      });
+
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    }))
+  );
+}
+
+function publishPost() {
+  const text = $('postText').value.trim();
+
+  if (!accountHandle()) {
+    $('authModal').classList.add('open');
+    return;
+  }
+
+  if (!text && pendingMedia.length === 0) {
+    alert('Add text, a photo, a video, or audio.');
+    return;
+  }
+
+  const account = read(KEYS.account);
+  const posts = read(KEYS.posts, []);
+
+  posts.push({
+    id: crypto.randomUUID(),
+    authorName: account.name,
+    authorHandle: account.handle,
+    text,
+    media: pendingMedia,
+    comments: [],
+    likes: [],
+    repostOf: null,
+    createdAt: Date.now()
+  });
+
+  write(KEYS.posts, posts);
+
+  pendingMedia = [];
+  $('postText').value = '';
+  $('photoButton').textContent = 'Media';
+  renderPosts();
+}
+
+function renderChats() {
+  const chats = read(KEYS.chats, []);
+  const container = $('chatList');
+
+  container.replaceChildren();
+
+  if (!chats.length) {
+    container.textContent = 'No chats. Add chats.';
+    return;
+  }
+
+  chats.forEach(chat => {
+    const message = document.createElement('div');
+    message.className = 'chat-message';
+
+    const text = document.createElement('p');
+    text.textContent = `${chat.with}: ${chat.message}`;
+
+    message.append(text);
+
+    if (
+      chat.from === accountHandle() &&
+      Date.now() - chat.createdAt <= 24 * 60 * 60 * 1000
+    ) {
+      const actions = document.createElement('div');
+      actions.className = 'post-actions';
+
+      const edit = document.createElement('button');
+      edit.textContent = 'Edit';
+      edit.onclick = () => {
+        const replacement = prompt('Edit message:', chat.message);
+        if (replacement === null) return;
+
+        chat.message = replacement.trim();
+        write(KEYS.chats, chats);
+        renderChats();
+      };
+
+      const remove = document.createElement('button');
+      remove.textContent = 'Delete';
+      remove.onclick = () => {
+        if (!confirm('Are you sure? 😞')) return;
+
+        write(
+          KEYS.chats,
+          chats.filter(item => item !== chat)
+        );
+        renderChats();
+      };
+
+      actions.append(edit, remove);
+      message.append(actions);
+    }
+
+    container.append(message);
+  });
+}
+
+let activeGroupId = null;
+
+function openGroupChat(groupId) {
+  activeGroupId = groupId;
+
+  const groups = read(KEYS.groups, []);
+  const group = groups.find(item => item.id === groupId);
+  if (!group) return;
+
+  $('groupChatTitle').textContent = group.name;
+  renderGroupChat();
+  $('groupChatModal').classList.add('open');
+}
+
+$('sendGroupChat').onclick = () => {
+  const text = $('groupChatText').value.trim();
+  if (!text) return;
+
+  const groups = read(KEYS.groups, []);
+  const group = groups.find(item => item.id === activeGroupId);
+  if (!group) return;
+
+  group.messages = group.messages || [];
+  group.messages.push({
+    authorHandle: accountHandle(),
+    text,
+    createdAt: Date.now()
+  });
+
+  write(KEYS.groups, groups);
+  $('groupChatText').value = '';
+  renderGroupChat();
+};
+
+$('closeGroupChat').onclick = () => {
+  activeGroupId = null;
+  $('groupChatModal').classList.remove('open');
+};
+
+function memberColor(handle) {
+  const colors = [
+    '#61d7ff',
+    '#ff79c6',
+    '#facc15',
+    '#4ade80',
+    '#c084fc',
+    '#fb923c'
+  ];
+
+  let hash = 0;
+  for (const character of handle) {
+    hash = character.charCodeAt(0) + ((hash << 5) - hash);
+  }
+
+  return colors[Math.abs(hash) % colors.length];
+}
+
+function renderGroupChat() {
+  const groups = read(KEYS.groups, []);
+  const group = groups.find(item => item.id === activeGroupId);
+  const container = $('groupChatMessages');
+
+  container.replaceChildren();
+
+  if (!group) return;
+
+  (group.messages || []).forEach(message => {
+    const element = document.createElement('div');
+    element.className = 'group-message';
+    element.style.borderLeft =
+      `5px solid ${memberColor(message.authorHandle)}`;
+
+    const author = document.createElement('strong');
+    author.className = 'group-message-author';
+    author.textContent = `@${message.authorHandle}`;
+    author.style.color = memberColor(message.authorHandle);
+
+    const text = document.createElement('p');
+    text.textContent = message.text;
+
+    element.append(author, text);
+
+    if (
+      message.authorHandle === accountHandle() &&
+      Date.now() - message.createdAt <= 24 * 60 * 60 * 1000
+    ) {
+      const actions = document.createElement('div');
+      actions.className = 'post-actions';
+
+      const edit = document.createElement('button');
+      edit.textContent = 'Edit';
+      edit.onclick = () => {
+        const replacement = prompt('Edit message:', message.text);
+        if (replacement === null) return;
+
+        message.text = replacement.trim();
+        write(KEYS.groups, groups);
+        renderGroupChat();
+      };
+
+      const remove = document.createElement('button');
+      remove.textContent = 'Delete';
+      remove.onclick = () => {
+        if (!confirm('Are you sure? 😞')) return;
+
+        group.messages =
+          group.messages.filter(item => item !== message);
+
+        write(KEYS.groups, groups);
+        renderGroupChat();
+      };
+
+      actions.append(edit, remove);
+      element.append(actions);
+    }
+
+    container.append(element);
+  });
+}
+
+function renderGroups() {
+  const groups = read(KEYS.groups, []);
+  const container = $('groupList');
+
+  container.replaceChildren();
+
+  if (!groups.length) {
+    container.textContent = 'No groups.';
+    return;
+  }
+
+  groups.forEach(group => {
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.className = 'action';
+    button.textContent = group.name;
+    button.onclick = () => openGroupChat(group.id);
+    container.append(button);
+  });
+}
+
+$('signupTab').onclick = () => setAuthMode('signup');
+$('loginTab').onclick = () => setAuthMode('login');
+
+$('submitAuth').onclick = async () => {
+  try {
+    await submitAccount();
+  } catch (error) {
+    $('authStatus').textContent = error.message;
+  }
+};
+
+$('closeAuth').onclick = () => {
+  $('authModal').classList.remove('open');
+};
+
+$('accountButton').onclick = () => {
+  setAuthMode(authMode);
+  $('authModal').classList.add('open');
+};
+
+$('postButton').onclick = publishPost;
+
+$('photoButton').onclick = () => {
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'image/*,video/*,audio/*';
+  input.multiple = true;
+
+  input.onchange = async () => {
+    try {
+      pendingMedia = await readMedia(input.files);
+      $('photoButton').textContent =
+        pendingMedia.length
+          ? `Media (${pendingMedia.length})`
+          : 'Media';
+    } catch {
+      alert('That media could not be loaded.');
+    }
+  };
+
+  input.click();
+};
+
+$('editProfile').onclick = () => {
+  if (!accountHandle()) {
+    setAuthMode('signup');
+    $('authModal').classList.add('open');
+    return;
+  }
+
+  updateProfile();
+  $('profileModal').classList.add('open');
+};
+
+$('cancelProfile').onclick = () => {
+  $('profileModal').classList.remove('open');
+};
+
+$('saveProfile').onclick = async () => {
+  const account = read(KEYS.account);
+  if (!account) return;
+
+  const file = $('profilePicture').files?.[0];
+  let avatarUrl = $('profilePictureUrl').value.trim();
+
+  if (file) {
+    avatarUrl = await new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = () => resolve(reader.result);
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  const profile = {
+    name: $('displayName').value.trim(),
+    bio: $('profileBio').value.trim(),
+    socialHandle: normalizeHandle($('socialUrl').value),
+    phone: $('profilePhone').value.trim(),
+    avatarUrl
+  };
+
+  account.profile = profile;
+
+  account.name = account.profile.name || account.name;
+  write(KEYS.account, account);
+
+  const accounts = read(KEYS.accounts, {});
+  accounts[account.handle] = account;
+  write(KEYS.accounts, accounts);
+
+  updateProfile();
+  $('profileModal').classList.remove('open');
+  alert('Profile saved.');
+};
+
+document.getElementById('musicToggle').onclick = async () => {
+  const music = $('backgroundMusic');
+  const button = $('musicToggle');
+
+  try {
+    music.load();
+
+    if (music.paused) {
+      music.muted = false;
+      music.volume = 1;
+      await music.play();
+      button.textContent = '❚❚';
+    } else {
+      music.pause();
+      button.textContent = '♪';
+    }
+  } catch (error) {
+    console.error('Music error:', error);
+    startMusicFallback(button);
+  }
+};
+
+function startMusicFallback(button) {
+  if (musicFallback) {
+    musicFallback.stop();
+    musicFallback = null;
+    button.textContent = '♪';
+    return;
+  }
+
+  const AudioContext = window.AudioContext || window.webkitAudioContext;
+  if (!AudioContext) {
+    alert('Audio is not supported by this browser.');
+    return;
+  }
+
+  const context = new AudioContext();
+  const gain = context.createGain();
+  gain.gain.value = 0.035;
+  gain.connect(context.destination);
+
+  const frequencies = [220, 277.18, 329.63, 440];
+  const oscillators = frequencies.map((frequency, index) => {
+    const oscillator = context.createOscillator();
+    const voiceGain = context.createGain();
+    oscillator.type = index % 2 ? 'triangle' : 'sine';
+    oscillator.frequency.value = frequency;
+    voiceGain.gain.value = index === 0 ? 0.7 : 0.25;
+    oscillator.connect(voiceGain);
+    voiceGain.connect(gain);
+    oscillator.start();
+    return oscillator;
+  });
+
+  musicFallback = {
+    stop() {
+      oscillators.forEach(oscillator => oscillator.stop());
+      context.close();
+    }
+  };
+  button.textContent = '❚❚';
+}
+
+$('search').oninput = renderPosts;
+
+function openPublicProfile(handle) {
+  const accounts = read(KEYS.accounts, {});
+  const account = accounts[handle];
+
+  if (!account) return;
+
+  const profile = account.profile || {};
+
+  $('publicProfileName').textContent =
+    profile.name || account.name || `@${handle}`;
+
+  $('publicProfileHandle').textContent = `@${handle}`;
+  $('publicProfileAKA').textContent =
+    profile.socialHandle ? `AKA @${profile.socialHandle}` : '';
+  $('publicProfileBio').textContent =
+    profile.bio || 'No bio yet.';
+  $('publicProfileModal').classList.add('open');
+
+  $('callUser').onclick = () => {
+    $('publicProfileModal').classList.remove('open');
+    startVoiceCall(handle);
+  };
+}
+
+$('closePublicProfile').onclick = () => {
+  $('publicProfileModal').classList.remove('open');
+};
+
+function getFriends() {
+  const accounts = read(KEYS.accounts, {});
+  const current = accountHandle();
+
+  return Object.values(accounts).filter(
+    account => account.handle !== current
+  );
+}
+
+function openFriends(mode) {
+  friendMode = mode;
+  selectedGroupMembers = [];
+
+  $('friendsTitle').textContent =
+    mode === 'call'
+      ? 'Call a friend'
+      : mode === 'chat'
+        ? 'Message a friend'
+        : 'Create a group';
+
+  $('groupMemberControls').classList.toggle('hidden', mode !== 'group');
+  renderFriends();
+  $('friendsModal').classList.add('open');
+}
+
+function renderFriends() {
+  const container = $('friendsList');
+  const friends = getFriends();
+
+  container.replaceChildren();
+
+  if (!friends.length) {
+    container.textContent = 'No friends available yet.';
+    return;
+  }
+
+  friends.forEach(friend => {
+    const row = document.createElement('div');
+    row.className = 'friend-row';
+
+    const name = document.createElement('span');
+    name.textContent = `${friend.name || friend.handle} (@${friend.handle})`;
+
+    const actions = document.createElement('div');
+    actions.className = 'friend-actions';
+
+    if (friendMode === 'group') {
+      const checkbox = document.createElement('input');
+      checkbox.type = 'checkbox';
+
+      checkbox.onchange = () => {
+        selectedGroupMembers = checkbox.checked
+          ? [...selectedGroupMembers, friend.handle]
+          : selectedGroupMembers.filter(handle => handle !== friend.handle);
+      };
+
+      actions.append(checkbox);
+    } else {
+      const message = document.createElement('button');
+      message.className = 'action';
+      message.textContent = 'Message';
+
+      message.onclick = () => {
+        const text = prompt(`Message @${friend.handle}:`);
+        if (!text?.trim()) return;
+
+        const chats = read(KEYS.chats, []);
+        chats.push({
+          from: accountHandle(),
+          with: friend.handle,
+          message: text.trim(),
+          createdAt: Date.now()
+        });
+
+        write(KEYS.chats, chats);
+        renderChats();
+        $('friendsModal').classList.remove('open');
+      };
+
+      const call = document.createElement('button');
+      call.className = 'action';
+      call.textContent = '☎ Call';
+
+      call.onclick = () => {
+        $('friendsModal').classList.remove('open');
+        startVoiceCall(friend.handle);
+      };
+
+      if (friendMode === 'call') {
+        actions.append(call, message);
+      } else {
+        actions.append(message);
+      }
+    }
+
+    row.append(name, actions);
+    container.append(row);
+  });
+}
+
+$('callButton').onclick = () => openFriends('call');
+$('addChat').onclick = () => openFriends('chat');
+$('createGroup').onclick = () => openFriends('group');
+
+$('closeFriends').onclick = () => {
+  $('friendsModal').classList.remove('open');
+};
+
+$('confirmCreateGroup').onclick = () => {
+  const name = $('groupName').value.trim();
+
+  if (!name) {
+    alert('Enter a group name.');
+    return;
+  }
+
+  if (!selectedGroupMembers.length) {
+    alert('Select at least one friend.');
+    return;
+  }
+
+  const groups = read(KEYS.groups, []);
+  const current = accountHandle();
+
+  groups.push({
+    id: crypto.randomUUID(),
+    name,
+    members: [current, ...selectedGroupMembers],
+    createdAt: Date.now()
+  });
+
+  write(KEYS.groups, groups);
+  renderGroups();
+
+  $('groupName').value = '';
+  $('friendsModal').classList.remove('open');
+};
+
+(() => {
+  renderGroups();
+  const intro = document.getElementById('intro');
+  const video = document.getElementById('introVideo');
+  const skip = document.getElementById('skip');
+  const sound = document.getElementById('introSound');
+  let introClosed = false;
+  let stallTimer; 
+
+  function closeIntro() {
+    if (introClosed) return;
+    introClosed = true;
+    clearTimeout(stallTimer);
+
+    try {
+      video?.pause();
+    } catch (error) {
+      console.error('Could not pause intro video:', error);
+    }
+
+    intro?.setAttribute('hidden', '');
+  }
+
+  if (skip) skip.onclick = closeIntro;
+  video?.addEventListener('ended', closeIntro);
+  video?.addEventListener('error', closeIntro);
+  video?.addEventListener('playing', () => clearTimeout(stallTimer));
+  video?.addEventListener('stalled', () => {
+    clearTimeout(stallTimer);
+    stallTimer = setTimeout(closeIntro, 2500);
+  });
+  video?.addEventListener('waiting', () => {
+    clearTimeout(stallTimer);
+    stallTimer = setTimeout(closeIntro, 2500);
+  });
+
+  if (sound) {
+    sound.onclick = async () => {
+      if (!video) return;
+
+      try {
+        video.muted = false;
+        video.volume = 1;
+        await video.play();
+        sound.hidden = true;
+      } catch (error) {
+        console.error('Intro sound failed:', error);
+        video.muted = true;
+      }
+    };
+  }
+
+  // Always remove the blocking overlay, even if the video stalls or is unsupported.
+  setTimeout(closeIntro, 5000);
+})();
+
+updateProfile();
+renderPosts();
+renderChats();
+renderGroups();
+setAuthMode('signup');
+</script>
+</body>
+</html>
